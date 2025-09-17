@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Time Table</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f4f7fa;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: auto;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    .admin {
+      margin-top: 30px;
+      padding: 15px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 6px;
+    }
+    .admin h2 {
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+    .admin input, .admin select, .admin button {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      max-width: 300px;
+    }
+    .admin button {
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .update-btn {
+      background: #28a745;
+    }
+    .update-btn:hover {
+      background: #218838;
+    }
+    .revert-btn {
+      background: #dc3545;
+    }
+    .revert-btn:hover {
+      background: #b02a37;
+    }
+  </style>
+</head>
+<body>
+  <h1>College Weekly Time Table</h1>
+  <table id="timetable">
+    <tr>
+      <th>Day</th>
+      <th>9:00 - 9:55</th>
+      <th>9:55 - 10:50</th>
+      <th>10:50 - 11:45</th>
+      <th>11:45 - 12:40</th>
+      <th>12:40 - 1:20</th>
+      <th>1:20 - 2:15</th>
+      <th>2:15 - 3:10</th>
+      <th>3:10 - 4:05</th>
+    </tr>
+    <tr>
+      <td>Monday</td>
+      <td>CN</td>
+      <td>TT</td>
+      <td>TT</td>
+      <td>TT</td>
+      <td>LUNCH</td>
+      <td>OS</td>
+      <td>FAI</td>
+      <td>LIB</td>
+    </tr>
+    <tr>
+      <td>Tuesday</td>
+      <td>OS</td>
+      <td>QAR</td>
+      <td>QAR</td>
+      <td>QAR</td>
+      <td>LUNCH</td>
+      <td>CN</td>
+      <td>WT</td>
+      <td>LIB</td>
+    </tr>
+    <tr>
+      <td>Wednesday</td>
+      <td>FAI</td>
+      <td>CN</td>
+      <td>OS</td>
+      <td>ED</td>
+      <td>LUNCH</td>
+      <td>CN&OS LAB</td>
+      <td>CN&OS LAB</td>
+      <td>CN&OS LAB</td>
+    </tr>
+    <tr>
+      <td>Thursday</td>
+      <td>WT LAB</td>
+      <td>WT LAB</td>
+      <td>WT LAB</td>
+      <td>WT LAB</td>
+      <td>LUNCH</td>
+      <td>ED</td>
+      <td>FAI</td>
+      <td>LIB</td>
+    </tr>
+    <tr>
+      <td>Friday</td>
+      <td>WT</td>
+      <td>CN</td>
+      <td>OS</td>
+      <td>FAI</td>
+      <td>LUNCH</td>
+      <td>ED</td>
+      <td>WT</td>
+      <td>LIB</td>
+    </tr>
+  </table>
+
+  <!-- Admin Panel -->
+  <div class="admin">
+    <h2>Admin: Update Schedule</h2>
+    <label for="day">Select Day:</label>
+    <select id="day">
+      <option>Monday</option>
+      <option>Tuesday</option>
+      <option>Wednesday</option>
+      <option>Thursday</option>
+      <option>Friday</option>
+    </select>
+    <label for="period">Select Period (1-8):</label>
+    <input type="number" id="period" min="1" max="8">
+    <label for="subject">Enter Subject:</label>
+    <input type="text" id="subject" placeholder="e.g. WT">
+    <button class="update-btn" onclick="updateSchedule()">Update</button>
+    <button class="revert-btn" onclick="revertChange()">Revert</button>
+  </div>
+
+  <script>
+    let lastChange = null;
+
+    // Load saved timetable when page loads
+    window.onload = function () {
+      let savedData = localStorage.getItem("timetable");
+      if (savedData) {
+        document.getElementById("timetable").innerHTML = savedData;
+      }
+    };
+
+    function updateSchedule() {
+      let day = document.getElementById("day").value;
+      let period = document.getElementById("period").value;
+      let subject = document.getElementById("subject").value;
+      let table = document.getElementById("timetable");
+
+      for (let i = 1; i < table.rows.length; i++) {
+        if (table.rows[i].cells[0].innerText === day) {
+          let cell = table.rows[i].cells[parseInt(period)];
+          // store previous value before update
+          lastChange = {
+            cell: cell,
+            oldValue: cell.innerText,
+            newValue: subject
+          };
+          cell.innerText = subject;
+        }
+      }
+
+      // Save updated table into localStorage
+      localStorage.setItem("timetable", document.getElementById("timetable").innerHTML);
+    }
+
+    function revertChange() {
+      if (lastChange) {
+        lastChange.cell.innerText = lastChange.oldValue;
+        alert("Last change reverted!");
+        lastChange = null;
+
+        // Save reverted timetable
+        localStorage.setItem("timetable", document.getElementById("timetable").innerHTML);
+      } else {
+        alert("No changes to revert.");
+      }
+    }
+  </script>
+</body>
+</html>
